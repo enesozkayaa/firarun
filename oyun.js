@@ -5,7 +5,7 @@
 // =============================================================
 
 const Oyun = (() => {
-  const SURUM = 16;   // sw.js ONBELLEK numarasıyla aynı tut; oyuncular farklı sürümdeyse uyarı çıkar
+  const SURUM = 17;   // sw.js ONBELLEK numarasıyla aynı tut; oyuncular farklı sürümdeyse uyarı çıkar
   const $ = id => document.getElementById(id);
   const D = Dunya;
   const dokun = matchMedia('(pointer: coarse)').matches;
@@ -16,13 +16,17 @@ const Oyun = (() => {
   const renkHex = no => hex(Sahne.RENKLER[no % Sahne.RENKLER.length]);
   const BOT_ADLARI = ['Skarabe', 'Mumyacık', 'Kum Kedisi', 'Papirüs', 'Kobra', 'Sfenks', 'Lotus', 'Hurma', 'Deve', 'Nil'];
   const AZAMI = 10;
-  const NEDEN = { diken: '🦂 dikenlere takıldı', dustu: '🕳️ boşluğa düştü', lav: '🌋 lava düştü', tavan: '🧱 tavanın altında ezildi', kaya: '🪨 kayanın altında kaldı', lazer: "☀️ Ra'nın ışınına yakalandı", balta: '🪓 baltaya çarptı', alev: '🔥 Anubis alevinde yandı', duello: '🔫 düelloda vuruldu', cikti: '🚪 oyundan çıktı' };
+  const NEDEN = { mizrak: '🔱 mızraklara takıldı', skarabe: '🪲 skarabelere yem oldu', ezildi: '🧇 cama yapıştı', testere: '⚙️ testereye denk geldi', timsah: '🐊 timsahlara yem oldu', dikili: '🗿 dikilitaşın altında kaldı', mumya: '🧟 mumyaya yakalandı', diken: '🦂 dikenlere takıldı', dustu: '🕳️ boşluğa düştü', lav: '🌋 lava düştü', tavan: '🧱 tavanın altında ezildi', kaya: '🪨 kayanın altında kaldı', lazer: "☀️ Ra'nın ışınına yakalandı", balta: '🪓 baltaya çarptı', alev: '🔥 Anubis alevinde yandı', duello: '🔫 düelloda vuruldu', cikti: '🚪 oyundan çıktı' };
 
-  Sahne.kur($('sahne'));
+  // sahne adım adım kurulur; bitene kadar düğmeler bekler
+  const BEKLEYEN = ['botlaBtn', 'odaKurBtn', 'katilBtn']; BEKLEYEN.forEach(id => { $(id).disabled = true; });
+  Sahne.kur($('sahne'), (ad, k) => { $('yukYazi').textContent = ad + '…'; $('yukCubuk').style.width = Math.round(k * 100) + '%'; })
+    .then(() => { $('yukleme').classList.add('bitti'); BEKLEYEN.forEach(id => { $(id).disabled = false; }); })
+    .catch(e => { console.error(e); $('yukYazi').innerHTML = 'Görüntü açılamadı. <a href="eski/">Eski görünümle oyna</a>'; });
   let mod = null;   // 'yerel' | 'ev' | 'misafir'
-  const ayarVarsayilan = () => ({ kez: 1, sure: 180, bekleme: 'orta', botZorluk: 'orta', dogma: 'yok' });
+  const ayarVarsayilan = () => ({ kez: 1, sure: 360, bekleme: 'orta', botZorluk: 'orta', dogma: 'hak' });
   let lobi = { ayar: ayarVarsayilan(), botlar: [] };
-  try { const k = JSON.parse(localStorage.getItem('ft.ayar') || 'null'); if (k) lobi.ayar = { ...lobi.ayar, ...k }; } catch (e) { }
+  try { const k = JSON.parse(localStorage.getItem('ft.ayar2') || 'null'); if (k) lobi.ayar = { ...lobi.ayar, ...k }; } catch (e) { }
   let O = null;   // oyun durumu
   let adim = '';
   const kam = { yaw: 0, pitch: 0.25, birinci: false, dB: true };
@@ -89,7 +93,7 @@ const Oyun = (() => {
   }
   $('botEkleBtn').onclick = () => { if (yonetici()) botEkle(); };
   function lobiYay() { if (mod === 'ev') Ag.yayinla({ tip: 'lobi', lobi, surum: SURUM }); }
-  function lobiDegisti() { try { localStorage.setItem('ft.ayar', JSON.stringify(lobi.ayar)); } catch (e) { } if (mod === 'ev') lobiYay(); lobiCiz(); }
+  function lobiDegisti() { try { localStorage.setItem('ft.ayar2', JSON.stringify(lobi.ayar)); } catch (e) { } if (mod === 'ev') lobiYay(); lobiCiz(); }
   function lobiCiz() {
     const L = tumOyuncular();
     $('lobiBaslik').textContent = mod === 'yerel' ? '🤖 Botlarla oyun' : 'Bekleme odası';
@@ -193,7 +197,7 @@ const Oyun = (() => {
     O.govdeler.forEach(c => { Sahne.karakterSil(c.K); Sahne.scene.remove(c.et); Sahne.temizle(c.et); }); O.govdeler.clear();
     Object.assign(O, { tur: m.tur, toplamTur: m.toplamTur, firavun: m.firavun, t: m.t, sure: m.sure, akt: D.bosAkt(), hazirT: {}, olu: new Set(), vardi: new Set(), duello: null, faz: 'kosu', izle: null, oldumGitti: false, vardimGitti: false, sonGonder: 0, sonGeriSayi: null, adimT: 0 });
     if (m.puan) O.puan = m.puan;
-    O.ben = null;
+    O.ben = null; O.nokta = 0; O.can = 3; O.bolumAd = ''; Sahne.gunAyarla(m.tur - 1); Sahne.ankhSondur();
     for (const [nos, [x, y, z, yaw]] of Object.entries(m.yerler)) {
       const no = +nos, p = O.oyuncular[no]; if (!p || O.cikti.has(no)) continue;
       const firavun = no === m.firavun;
@@ -207,7 +211,7 @@ const Oyun = (() => {
     const benFiravun = O.benNo === O.firavun;
     $('fazYazi').textContent = `${O.tur}/${O.toplamTur}. tur · 🪬 ${ad(O.firavun)}`;
     $('rolYazi').classList.toggle('gizli', !O.ben);
-    $('rolYazi').innerHTML = benFiravun ? '🪬 Sen <b>FİRAVUN</b>sun: cam kabinde yürü, koşuculara bak, düğmeye gelince <b>E</b>' : '🏃 Koşucusun: tuzaklardan kaç, sona var!';
+    $('rolYazi').innerHTML = benFiravun ? '🪬 Sen <b>FİRAVUN</b>sun: galeride yürü, iki kola da bak, düğmeye gelince <b>E</b>' : '🏃 Koşucusun: tuzaklardan kaç, ışığa ulaş!';
     $('tuzakSerit').classList.toggle('gizli', !benFiravun);
     document.body.classList.toggle('firavunum', benFiravun);
     $('duelloPanel').classList.add('gizli'); $('izlePanel').classList.add('gizli');
@@ -227,37 +231,31 @@ const Oyun = (() => {
     }).join('');
   }
   // üstteki ilerleme çubuğu: tuzak bölgeleri + oyuncu noktaları
-  const UZUNLUK = D.VARIS_X + 2;
-  const xYuzde = x => Math.max(0, Math.min(100, (x + 12) / (UZUNLUK + 12) * 100));
-  function ilerlemeKur() {
-    $('ilerlemeCubuk').innerHTML = D.TUZAKLAR.map(tz => `<div class="tz" data-id="${tz.id}" style="left:${xYuzde(tz.x1)}%;width:${xYuzde(tz.x2) - xYuzde(tz.x1)}%"></div>`).join('');
-  }
+  // U biçimli harita: altta 1. kol, üstte 2. kol, ortada galeri, sağda salon, sol üstte ışık
+  let harita = null; const HX = x => 24 + (x + 14) / 282 * 560, HY = z => 24 + (z + 20.5) / 24.5 * 62;
+  function ilerlemeKur() { $('ilerlemeCubuk').style.position = 'static'; $('ilerlemeCubuk').innerHTML = '<canvas id="harita" width="608" height="110"></canvas>'; harita = $('harita').getContext('2d'); }
   function ilerlemeCiz() {
-    const C = $('ilerlemeCubuk');
-    C.querySelectorAll('.tz').forEach(e => e.classList.toggle('dolu', hazirMi(+e.dataset.id)));
-    C.querySelectorAll('.nokta').forEach(e => e.remove());
-    O.govdeler.forEach((c, no) => {
-      if (O.olu.has(no)) return;
-      const d = document.createElement('div');
-      const fir = no === O.firavun;
-      d.className = 'nokta' + (no === O.benNo ? ' ben' : '') + (fir ? ' firavun' : '');
-      if (fir) d.textContent = '🪬';
-      d.style.left = xYuzde(fir && O.duello ? UZUNLUK : c.s.x) + '%'; d.style.setProperty('--r', renkHex(O.oyuncular[no].renk));
-      C.appendChild(d);
-    });
+    const x = harita; if (!x) return; x.clearRect(0, 0, 608, 110); const yol = (r, w) => { x.strokeStyle = r; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(HX(-10), HY(0)); x.lineTo(HX(244), HY(0)); x.lineTo(HX(258), HY(-3)); x.lineTo(HX(258), HY(-13.5)); x.lineTo(HX(244), HY(-16.5)); x.lineTo(HX(-8), HY(-16.5)); x.stroke(); };
+    yol('#000c', 26); yol('#7a5a2c', 20); yol('#2a1c0c', 15);
+    D.TUZAKLAR.forEach(tz => { const a = HX(D.dunyaX(tz.x1)), b = HX(D.dunyaX(tz.x2)), ak = O.t - (O.akt.t[tz.id] ?? -99) < D.TUR_SURE[tz.tur], y = HY(tz.kol === 1 ? 0 : -16.5); x.fillStyle = ak ? '#ff3a1a' : hazirMi(tz.id) ? '#3a9a4a' : '#6a3a20'; x.fillRect(Math.min(a, b), y - 6, Math.abs(b - a), 12); });
+    x.font = '20px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('☀️', HX(-9), HY(-16.5)); if (noktali()) D.KONTROL.forEach((k, i) => { if (!i) return; const w = k.w || [D.dunyaX(k.s), k.s > 260 ? -16.5 : 0]; x.fillStyle = O.nokta >= i ? '#ffd84a' : '#8a8270'; x.beginPath(); x.arc(HX(w[0]), HY(w[1]) - 12, 4, 0, 7); x.fill(); });
+    O.govdeler.forEach((c, no) => { if (O.olu.has(no)) return; const fir = no === O.firavun, tepe = c.s.x > 300, px = tepe ? HX(-9) + (fir ? 16 : 0) : HX(c.s.x), py = tepe ? HY(-16.5) : HY(c.s.z); if (fir) { x.font = '22px sans-serif'; x.fillText('🪬', px, py); return; } x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, no === O.benNo ? 9.5 : 7.5, 0, 7); x.fill(); x.fillStyle = renkHex(O.oyuncular[no].renk); x.beginPath(); x.arc(px, py, no === O.benNo ? 7 : 5.5, 0, 7); x.fill(); });
   }
+  const noktali = () => O && (O.ayar.dogma === 'hak' || O.ayar.dogma === 'nokta');
   const hazirMi = id => !O || O.t >= (O.hazirT[id] ?? -1e9);
   const dolum = id => [Math.max(0, (O.hazirT[id] ?? 0) - O.t), D.dolmaSuresi(D.TUZAKLAR[id], O.ayar.bekleme)];
 
   // ---------- Firavun: tuzak şeridi ----------
   function tuzakSeridiKur() {
-    $('tuzakSerit').innerHTML = D.TUZAKLAR.map(tz => `<div class="tb" data-id="${tz.id}" title="${kacis(tz.ad)}">${tz.em}<div class="dol"></div><span class="sn"></span></div>`).join('');
+    const sira = k => D.TUZAKLAR.filter(tz => tz.kol === k).sort((a, b) => a.wx - b.wx);
+    $('tuzakSerit').innerHTML = [2, 1].map(k => `<div class="kol">${sira(k).map(tz => `<div class="tb" data-id="${tz.id}" title="${kacis(tz.ad)}">${tz.em}<div class="dol"></div><span class="sn"></span></div>`).join('')}</div>`).join('');
     $('tuzakSerit').querySelectorAll('.tb').forEach(b => { b.onpointerdown = e => { e.preventDefault(); tuzakBasDene(+b.dataset.id); }; });
   }
   function yakinTuzak() {
     if (!O?.ben || O.benNo !== O.firavun || O.duello) return null;
-    let en = null, ed = 4.2;
-    D.TUZAKLAR.forEach(tz => { const d = Math.abs(O.ben.x - tz.bx); if (d < ed && O.ben.z < -4.2) { ed = d; en = tz; } });
+    // en yakın düğme; iki camın düğmeleri aynı uzaklıktaysa baktığın yandaki
+    let en = null, ed = 4.2; const p = O.ben; if (p.x > 300) return null;
+    D.TUZAKLAR.forEach(tz => { const dx = tz.wx - p.x, dz = tz.wz - p.z, d = Math.hypot(dx, dz) || 1; if (d > 5) return; const k = d - 1.4 * (dx * Math.cos(kam.yaw) + dz * Math.sin(kam.yaw)) / d; if (k < ed) { ed = k; en = tz; } });
     return en;
   }
   function tuzakBasDene(id) {
@@ -299,7 +297,7 @@ const Oyun = (() => {
       case 'd': durumGeldi(m); break;
       case 'tuzak': {
         O.akt.t[m.id] = m.t0; O.akt.n[m.id] = m.n; O.hazirT[m.id] = m.hazir;
-        const tz = D.TUZAKLAR[m.id], k = sesGucu((tz.x1 + tz.x2) / 2, 1, 0);
+        const tz = D.TUZAKLAR[m.id], k = sesGucu(D.dunyaX((tz.x1 + tz.x2) / 2), 1, tz.kol === 1 ? 0 : -16.5);
         if (O.benNo === O.firavun) { Ses.dugme(); akis(`🪬 ${tz.em} ${tz.ad} çalıştı!`, 'iyi'); }
         else Ses.dugme(k * 0.4);
         tuzakSesi(tz, k);
@@ -308,22 +306,23 @@ const Oyun = (() => {
       case 'oldu': {
         O.olu.add(m.no); O.puan = m.puan;
         const c = O.govdeler.get(m.no);
-        if (c) { c.K.g.visible = false; c.et.visible = false; Sahne.ruh(c.s.x, c.s.y, c.s.z, m.neden); }
+        if (c) { c.et.visible = false; if (m.neden === 'cikti') c.K.g.visible = false; else Sahne.ruh(c.s.x, c.s.y, c.s.z, m.neden, c.K); }
         Ses.olum(m.neden, c ? sesGucu(c.s.x, c.s.y, c.s.z) : 0.5);
         akis(`💀 ${ad(m.no)} ${NEDEN[m.neden] || ''}`, m.no === O.benNo ? 'kotu' : '');
-        if (m.no === O.benNo) { O.olumYeri = c ? { x: c.s.x, y: c.s.y, z: c.s.z } : null; O.ben = null; kontrolGoster(false); $('rolYazi').classList.add('gizli'); $('hizGosterge').classList.add('gizli'); sonHizGoster = false; buyuk('💀 ÖLDÜN!', m.dogus ? `${NEDEN[m.neden] || ''} · ${m.dogus} saniye sonra baştan doğacaksın` : (NEDEN[m.neden] || ''), 2200); if (!m.dogus) setTimeout(() => { if (O && !O.ben) izlemeyeBasla(); }, 1800); }
+        if (m.no === O.benNo) { O.olumYeri = c ? { x: c.s.x, y: c.s.y, z: c.s.z } : null; O.ben = null; kontrolGoster(false); $('rolYazi').classList.add('gizli'); $('hizGosterge').classList.add('gizli'); sonHizGoster = false; buyuk('💀 ÖLDÜN!', m.dogus ? `${NEDEN[m.neden] || ''} · ${m.hak != null ? `kalan can: ${'❤️'.repeat(m.hak)} · ` : ''}${m.dogus} saniye sonra yeniden doğacaksın` : (NEDEN[m.neden] || ''), 2200); if (!m.dogus) setTimeout(() => { if (O && !O.ben) izlemeyeBasla(); }, 1800); }
         else if (O.benNo === O.firavun && m.neden !== 'cikti') buyuk('+1', `${ad(m.no)} ${NEDEN[m.neden] || ''}`, 1100);
         puanCiz();
         break;
       }
       case 'vardi':
         O.vardi.add(m.no); O.puan = m.puan;
-        akis(`🏁 ${ad(m.no)} sona vardı! (+1)`, 'iyi'); Ses.vardi();
-        if (m.no === O.benNo) buyuk('🏁 VARDIN!', 'Firavun’la düello sırası bekleniyor…', 2400);
+        if (m.p) { const c = O.govdeler.get(m.no), [x, y, z, yaw] = m.p; if (c) { Object.assign(c.s, { x, y, z, yaw }); Object.assign(c.hedef, { x, y, z, yaw, vx: 0, vz: 0 }); } if (m.no === O.benNo && O.ben) { Object.assign(O.ben, { x, y, z, yaw, vx: 0, vy: 0, vz: 0 }); kam.yaw = yaw; kam.pitch = 0.12; const q = $('isikPerde'); q.classList.remove('ac'); void q.offsetWidth; q.classList.add('ac'); Ses.isik?.(); } }
+        akis(`☀️ ${ad(m.no)} zirveye çıktı! (+1)`, 'iyi'); Ses.vardi();
+        if (m.no === O.benNo) buyuk('☀️ ZİRVEYE ÇIKTIN!', 'Firavun’la düello sırası bekleniyor…', 2600);
         puanCiz();
         break;
       case 'duello': {
-        O.duello = { k: m.k, f: m.f, kCan: m.kCan, fCan: m.fCan, basT: O.t + m.hazir };
+        O.duello = { k: m.k, f: m.f, kCan: m.kCan, fCan: m.fCan, fMax: m.fMax || 100, basT: O.t + m.hazir };
         Object.assign(silah, { mermi: D.SILAH.sarjor, dolT: 0, sonAtes: 0, tepme: 0 }); kam.dB = true;
         [[m.k, m.kp], [m.f, m.fp]].forEach(([no, p]) => {
           const c = O.govdeler.get(no);
@@ -333,7 +332,7 @@ const Oyun = (() => {
         Sahne.duelloHalkasi(D.DUELLO.k[0], 0); Sahne.duelloHalkasi(D.DUELLO.f[0], 0);
         Ses.duello();
         buyuk('⚔️ DÜELLO!', `${ad(m.k)} ⚔️ ${ad(m.f)}`, 2200);
-        akis(`⚔️ ${ad(m.k)} Firavun'un odasına girdi!`);
+        akis(`⚔️ ${ad(m.k)} zirvede Firavun'un karşısına çıktı!`);
         $('duelloPanel').classList.remove('gizli'); duelloCiz();
         if (O.izle && O.izle.mod === 'oyuncu') { O.izle.no = m.k; izlePanelCiz(); }
         break;
@@ -361,6 +360,7 @@ const Oyun = (() => {
         if (m.f === O.benNo && O.ben) { Object.assign(O.ben, { x: m.p[0], y: m.p[1], z: m.p[2], vx: 0, vy: 0, vz: 0 }); akis('🪬 Galeriye döndün. Tuzaklara devam!', 'iyi'); }
         break;
       }
+      case 'nokta': if (m.no === O.benNo) { O.nokta = m.k; Sahne.ankhYak(m.k); Ses.nokta?.(); akis('☥ Kontrol noktası! Ölürsen buradan devam edersin.', 'iyi'); } break;
       case 'dogdu': dogdu(m); break;
       case 'turSonu': turSonu(m); break;
       case 'cikti': {
@@ -377,11 +377,11 @@ const Oyun = (() => {
     const c = O.govdeler.get(m.no); if (!c) return;
     const [x, y, z, yaw] = m.p;
     Object.assign(c.s, { x, y, z, yaw }); c.hedef = { x, y, z, yaw, vx: 0, vz: 0, anim: 1, zaman: performance.now() };
-    c.K.g.visible = true; c.et.visible = m.no !== O.benNo;
+    Sahne.diril(c.K); c.et.visible = m.no !== O.benNo;
     Sahne.toz(x, 0.2, z, 20, 0xffe0a0, 2); Sahne.kivilcim(x, 1, z, 14, 0xfff0a0);
     if (m.no === O.benNo) {
       O.ben = D.yeniGovde(x, y, z, yaw, 'kosucu'); O.oldumGitti = false; O.vardimGitti = false; O.olumYeri = null; O.izle = null;
-      kam.yaw = 0; kam.pitch = 0.22;
+      kam.yaw = yaw; kam.pitch = 0.22;
       $('izlePanel').classList.add('gizli'); $('rolYazi').classList.remove('gizli'); kontrolGoster(true);
       buyuk('🔁 YENİDEN DOĞDUN!', 'Koş!', 1400); Ses.basla();
     }
@@ -399,6 +399,14 @@ const Oyun = (() => {
       case 'lazer': Ses.lazer(k); break;
       case 'balta': Ses.balta(k); break;
       case 'alev': Ses.alev(k); break;
+      case 'mizrak': Ses.tikirti(k); Ses.mizrak(k); break;
+      case 'skarabe': Ses.skarabe(k); break;
+      case 'ezduvar': Ses.gumburtu(2.6, k); Ses.ezduvar(k); break;
+      case 'testere': Ses.testere(k); break;
+      case 'firtina': Ses.firtina(k); break;
+      case 'nil': Ses.nil(k); break;
+      case 'dikili': Ses.dikili(k); break;
+      case 'mumya': Ses.mumya(k); break;
     }
   }
   function durumGeldi(m) {
@@ -408,7 +416,7 @@ const Oyun = (() => {
     m.l.forEach(([no, x, y, z, yaw, anim, vx, vz]) => {
       if (no === O.benNo && O.ben) return;
       const c = O.govdeler.get(no); if (!c) return;
-      if (Math.abs(c.hedef.x - x) > 15) { c.s.x = x; c.s.y = y; c.s.z = z; }
+      if (Math.hypot(c.hedef.x - x, c.hedef.z - z) > 9) { c.s.x = x; c.s.y = y; c.s.z = z; }
       c.hedef = { x, y, z, yaw, anim, vx, vz, zaman: simdi };
     });
     if (O.duello) { if (m.fCan != null) O.duello.fCan = m.fCan; if (m.kCan != null) O.duello.kCan = m.kCan; duelloCiz(); }
@@ -416,7 +424,7 @@ const Oyun = (() => {
   function duelloCiz() {
     const d = O.duello; if (!d) return;
     $('dkAd').textContent = '🏃 ' + ad(d.k); $('dfAd').textContent = '🪬 ' + ad(d.f);
-    $('dkCan').style.width = d.kCan + '%'; $('dfCan').style.width = d.fCan + '%';
+    $('dkCan').style.width = d.kCan + '%'; $('dfCan').style.width = Math.min(100, d.fCan / (d.fMax || 100) * 100) + '%';
   }
   function turSonu(m) {
     O.faz = 'turSonu'; O.puan = m.puan; O.duello = null;
@@ -432,7 +440,7 @@ const Oyun = (() => {
     $('turTablo').innerHTML = '<tr><th>Oyuncu</th><th>Bu tur</th><th>Toplam</th></tr>' + sira.map(no => {
       const p = O.oyuncular[no];
       const durum = no === m.firavun ? '🪬 Firavun' : m.kahraman === no ? '⚔️ Firavun’u yendi' : m.vardi.includes(no) ? '🏁 Vardı' : m.olu[no] ? (NEDEN[m.olu[no]] || '💀').split(' ')[0] + ' öldü' : O.cikti.has(no) ? '🚪' : '🙂 Hayatta';
-      const ekOlum = O.ayar.dogma === 'bastan' && no !== m.firavun && m.olumSay?.[no] ? ` · 💀×${m.olumSay[no]}` : '';
+      const ekOlum = O.ayar.dogma !== 'yok' && no !== m.firavun && m.olumSay?.[no] ? ` · 💀×${m.olumSay[no]}` : '';
       return `<tr class="${no === O.benNo ? 'ben' : ''}"><td class="ad" style="--r:${renkHex(p.renk)}">${p.bot ? '🤖 ' : ''}${kacis(p.ad)}</td><td>${durum}${ekOlum}</td><td><b>${O.puan[no]}</b></td></tr>`;
     }).join('');
     $('turSonuAlt').textContent = m.son ? 'Oyun bitiyor…' : 'Sonraki tur birazdan… Sıradaki Firavun hazırlansın!';
@@ -534,7 +542,7 @@ const Oyun = (() => {
     const g = { ileri, yan, zipla: ziplaBas || v(' '), egil: v('control') || v('c') || egilDokun, yaw: kam.yaw };
     if (otopilot && O?.ben) {
       if (O.ben.rol === 'firavun') { const r = D.botFiravun(otopilot.f ||= D.yeniFiravunBot('orta'), O.ben, O.t, O.akt, kosucuGovdeleri(), hazirMi); if (r.bas !== null) eve({ tip: 'bas', id: r.bas }); return r.g; }
-      return D.botKosucu(otopilot.k ||= D.yeniKosucuBot('zor', 0), O.ben, O.t, O.akt, { f: O.govdeler.get(O.firavun)?.s, hazir: hazirMi });
+      return D.botKosucu(otopilot.k ||= Object.assign(D.yeniKosucuBot('zor', 0), { i: D.dugumBul(D.ilerleme(O.ben)) }), O.ben, O.t, O.akt, { f: O.govdeler.get(O.firavun)?.s, hazir: hazirMi });
     }
     return g;
   }
@@ -565,7 +573,7 @@ const Oyun = (() => {
     const s = [cp.x + dx * uz, cp.y + dy * uz, cp.z + dz * uz];
     // namlu: sağ elin önü (birinci şahısta kameranın sağ altı)
     const sy = -Math.sin(p.yaw), sz = Math.cos(p.yaw), olc = p.rol === 'firavun' ? 1.12 : 1;
-    const o = bir() ? [cp.x + camYon.x * 0.6 - camYon.z * 0.2, cp.y - 0.18, cp.z + camYon.z * 0.6 + camYon.x * 0.2]
+    const o = bir() ? [cp.x + camYon.x * 0.68 - camYon.z * 0.115, cp.y + camYon.y * 0.68 - 0.1, cp.z + camYon.z * 0.68 + camYon.x * 0.115]
       : [p.x + Math.cos(p.yaw) * 0.75 * olc + sy * 0.3, p.y + 1.42 * olc, p.z + Math.sin(p.yaw) * 0.75 * olc + sz * 0.3];
     const yv = v => Math.round(v * 100) / 100;
     eve({ tip: 'ates', o: o.map(yv), s: s.map(yv), h: vur ? rkNo : -1, k: vur && vur.kafa ? 1 : 0 });
@@ -585,6 +593,7 @@ const Oyun = (() => {
     if (silah.dolT && performance.now() / 1000 >= silah.dolT) { silah.dolT = 0; silah.mermi = D.SILAH.sarjor; mermiCiz(); }
   }
   const mermiYazi = document.createElement('div'); mermiYazi.id = 'mermiYazi'; mermiYazi.className = 'gizli'; $('hud').appendChild(mermiYazi);
+  ['isikPerde', 'bolumYazi'].forEach(id => { const e = document.createElement('div'); e.id = id; $('hud').prepend(e); });
   const hasarKatman = document.createElement('div'); hasarKatman.id = 'hasarFlas'; $('hud').appendChild(hasarKatman);
   function mermiCiz() {
     const g = benDuelloda(); mermiYazi.classList.toggle('gizli', !g); if (!g) return;
@@ -630,13 +639,15 @@ const Oyun = (() => {
       // düelloda rakibin içinden geçilmez
       if (O.duello && (O.benNo === O.duello.k || O.benNo === O.duello.f)) { const rk = O.govdeler.get(O.benNo === O.duello.k ? O.duello.f : O.duello.k); if (rk) D.govdeIt(p, rk.s, ts, O.akt); }
     }
-    if (p.rol === 'kosucu' && !O.vardimGitti && p.x > D.VARIS_X) { O.vardimGitti = true; O.vardimT = O.t; eve({ tip: 'vardim', x: +p.x.toFixed(2) }); }
+    const yolS = p.rol === 'kosucu' && p.x < 300 ? D.ilerleme(p) : 0; bolumYaz(p, yolS);
+    if (yolS > D.VARIS_S && !O.vardimGitti) { O.vardimGitti = true; O.vardimT = O.t; eve({ tip: 'vardim', s: +yolS.toFixed(2) }); }
     // ev reddettiyse (ör. eski konumla karşılaştırdı) bir süre sonra yeniden dene
-    else if (O.vardimGitti && p.rol === 'kosucu' && !O.vardi.has(O.benNo) && !O.oldumGitti && p.x > D.VARIS_X && O.t - O.vardimT > 1.5) O.vardimGitti = false;
+    else if (O.vardimGitti && p.rol === 'kosucu' && !O.vardi.has(O.benNo) && !O.oldumGitti && yolS > D.VARIS_S && O.t - O.vardimT > 1.5) O.vardimGitti = false;
     // adım sesi + toz
     const hiz = Math.hypot(p.vx, p.vz);
     hizCiz(hiz, p);
     if (p.yerde && hiz > 2) { O.adimT -= dt * hiz / 7; if (O.adimT <= 0) { O.adimT = 0.33; Ses.adim(); Sahne.ayakTozu(p.x, p.y, p.z); } }
+    if (p.suda && Math.random() < 0.5) Sahne.parcacik(0, { x: p.x, y: p.y + 0.3, z: p.z, renk: 0x2a1404 });
     if (p.kaygan && Math.random() < 0.3) Sahne.parcacik(0, { x: p.x, y: p.y + 0.05, z: p.z, vz: 1, renk: 0x2a1404, boy: 0.4, omur: 0.5 });
     // konum gönder
     if (O.t - O.sonGonder > 1 / 15 || O.t < O.sonGonder) {
@@ -646,6 +657,9 @@ const Oyun = (() => {
     }
   }
 
+  // yeni bölüme girince adı belirir
+  let bolumZ = 0; const BOLUM = [[2, 'Kumların Altı'], [97, 'Lav Kuyuları'], [135, "Ra'nın Koridoru"], [177, 'Dipsiz Mağara'], [241, 'Anubis Salonu'], [281, 'Tanrıların Yolu'], [380, "Seth'in Uçurumu"], [402, 'Nil Salonu'], [471, 'Mumya Mahzeni'], [498, 'Güneş Merdiveni']];
+  function bolumYaz(p, s) { if (p.rol !== 'kosucu' || !s) return; let ad = ''; BOLUM.forEach(([a, b]) => { if (s >= a) ad = b; }); if (ad === O.bolumAd) return; O.bolumAd = ad; if (!ad) return; const e = $('bolumYazi'); e.textContent = '𓂀  ' + ad + '  𓂀'; e.classList.add('ac'); clearTimeout(bolumZ); bolumZ = setTimeout(() => e.classList.remove('ac'), 2200); }
   // bunnyhop: normal koşu hızının üstündeyken hız göstergesi
   let sonHizGoster = false;
   function hizCiz(hiz, p) {
@@ -696,6 +710,8 @@ const Oyun = (() => {
   // ---------- Ana döngü ----------
   let son = performance.now(), elleSur = 0, menuT = 0, ipucuT = 0, seritT = 0;
   function kare(dt) {
+    if (!Sahne.hazir) return;
+    document.body.classList.toggle('duelloda', !!O?.duello);   // düelloda tuzak şeridi gizlenir
     if (O && O.faz !== 'son') {
       O.t += dt;
       const t = O.t;
@@ -724,8 +740,9 @@ const Oyun = (() => {
         }
         c.s.duello = !!(O.duello && (no === O.duello.k || no === O.duello.f));
         if (c.s.ates > 0) c.s.ates = Math.max(0, c.s.ates - dt / 0.18);
+        const benim = no === O.benNo && !!O.ben; c.s.goz = benim && bir(); c.s.egim = benim ? kam.pitch : 0;
+        if (c.s.goz && !(c.s.hiz > 1 && !benDuelloda())) c.s.yaw = kam.yaw;
         Sahne.karakterGuncelle(c.K, c.s, dt);
-        c.K.g.visible = !(no === O.benNo && O.ben && bir());
         c.et.position.set(c.s.x, c.s.y + (no === O.firavun ? 2.6 : 2.3), c.s.z);
         c.et.visible = no !== O.benNo;
       });
@@ -743,7 +760,8 @@ const Oyun = (() => {
           I.poz.x += (fx * ileri - Math.sin(I.yaw) * yan) * hz;
           I.poz.y += (fy * ileri + yuk) * hz;
           I.poz.z += (fz * ileri + Math.cos(I.yaw) * yan) * hz;
-          I.poz.x = Math.max(-13.5, Math.min(280.5, I.poz.x)); I.poz.y = Math.max(0.3, Math.min(13.5, I.poz.y)); I.poz.z = Math.max(-13.5, Math.min(13.5, I.poz.z));
+          if (O.duello && I.poz.x < 300) Object.assign(I.poz, { x: 398, y: 5, z: 9 }); else if (!O.duello && I.poz.x > 300) Object.assign(I.poz, { x: 246, y: 3, z: -1 });
+          const B = I.poz.x > 300 ? [380, 440, 0.4, 24, -24, 24] : [-13.3, 267.4, 0.3, 15, -20, 3.5]; I.poz.x = Math.max(B[0], Math.min(B[1], I.poz.x)); I.poz.y = Math.max(B[2], Math.min(B[3], I.poz.y)); I.poz.z = Math.max(B[4], Math.min(B[5], I.poz.z));
           Sahne.kameraUcan(I.poz, I.yaw, I.pitch);
         } else {
           let c = O.govdeler.get(O.izle.no);

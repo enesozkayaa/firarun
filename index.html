@@ -33,18 +33,20 @@
         <button id="katilBtn">Katıl</button>
       </div>
       <p id="girisDurum" class="durum"></p>
+      <div id="yukleme"><p id="yukYazi">Piramit kuruluyor…</p><div><i id="yukCubuk"></i></div></div>
       <details class="nasil">
         <summary>📖 Nasıl oynanır?</summary>
         <ul>
           <li>2 ile 10 kişi. Tek başına botlarla ya da online odada (boş yerlere bot eklenebilir). Her turda biri <b>Firavun</b> olur, sırayla herkes bir kez (ya da iki kez) Firavun olur.</li>
           <li>🏃 <b>Koşucu:</b> <b>W A S D</b> / oklar yürü, <b>Boşluk</b> zıpla, <b>Ctrl</b> (ya da <b>C</b>) basılı tut: eğil. Eğilince yavaş yürürsün; havada eğilirsen bacaklarını çekersin, daha yükseğe yetişirsin. ⚠️ Tarayıcıda Ctrl+W sekmeyi kapatır: Ctrl ile eğilip W'ye basacaksan önce ⛶ ile tam ekrana geç (ya da C ile eğil). Sahneye tıklayınca fare kamerayı çevirir (<b>Esc</b> fareyi bırakır). <b>V</b>: birinci şahıs / üçüncü şahıs. Telefonda solda yürüme topu, sağ tarafı sürükleyince kamera döner.</li>
           <li>🐇 <b>Bunnyhop:</b> Boşluğu basılı tut (yere değince kendiliğinden zıplar), havada <b>W'yi bırak</b>, <b>A</b>'ya basıp fareyi sola, <b>D</b>'ye basıp fareyi sağa çevir. Her zıplamada hızlanırsın! Yere basıp koşarsan hız normale döner.</li>
-          <li>🪬 <b>Firavun:</b> koridorun yanındaki cam kabinde yürür; koşucular onu görür, o da koşucuları. Düğmeler camın önünde. Bir düğmenin yanına gelince <b>E</b> (ya da 👆 düğmesi) ile tuzağı çalıştırır. Düğme kırmızıysa doluyordur, biraz bekle.</li>
-          <li>🪤 <b>Tuzaklar:</b> 🦂 akrep dikenleri, 🕳️ çöken zemin, 🟫 batan taşlar, 🧱 ezen tavan, 🪨 yuvarlanan kaya (sağdaki girintilere saklan!), 🌋 yükselen lav (sütunlara çık!), 🛢️ yağlı zemin (lava kayma!), ☀️ Ra'nın ışını (üstünden zıpla!), 🪓 çılgın baltalar, 🌉 çöken köprü, 🛶 batan sallar, 🔥 Anubis alevi.</li>
+          <li>🪬 <b>Firavun:</b> iki koridorun ortasındaki camlı galeride yürür. Bir yanında 1. kol, arkasında 2. kol vardır; ikisinin de düğmeleri kendi camının önündedir. Koşucu geri dönünce sen de <b>öbür cama dön</b>. Düğmeye gelince <b>E</b>.</li>
+          <li>🪤 <b>1. kol, Kumların Altı:</b> 🦂 akrep dikenleri, 🕳️ çöken zemin, 🟫 batan taşlar, 🧱 ezen tavan, 🪨 yuvarlanan kaya (sağdaki girintiye kaç), 🌋 yükselen lav (taşların üstüne çık), 🛢️ yağlı zemin, ☀️ Ra'nın ışını (üstünden zıpla), 🪓 baltalar, 🌉 çöken köprü, 🛶 sallar, 🔥 Anubis alevi.</li>
+          <li>🪤 <b>2. kol, Tanrıların Yolu:</b> 🔱 mızraklar (alçak sırayı zıpla, yüksek sıranın altından eğil), 🪲 skarabe sürüsü (taşa çık ya da geri kaç), 🧇 ezen duvar (duvardaki oyukların önünde, altın dairede dur), ⚙️ testereler, 🌪️ Seth'in fırtınası (rüzgâra karşı koş), 🐊 Nil taşkını (kaideye çık, yoksa su seni timsahlara sürükler), 🗿 devrilen dikilitaşlar (düşen taşın üstünden atla), 🧟 mumyalar (önce duvardan, sonra yerdeki mezarlardan çıkar).</li>
           <li>💡 <b>Taktik:</b> Tuzak çalışırken bekle; bitince dolması sürer, o arada koş! Firavun'u camın arkasında görürsün: o bir tuzağın başındayken başka bir yerde olamaz!</li>
-          <li>⚔️ <b>Düello:</b> Sona varan ilk koşucu Firavun'un mezar odasına ışınlanır. İkisinin de elinde <b>Deagle</b> vardır: nişangahı rakibe getirip <b>tıkla</b> (ya da 🔫) ile ateş et. Gövdeye 3 mermi, kafaya 2 mermi öldürür. Şarjörde 7 mermi var, <b>R</b> ile doldurursun. Koşarken ya da zıplarken mermi saçılır; durup ya da eğilip nişan alırsan daha isabetli vurursun. Arenadaki sütunların arkasına saklanabilirsin. Koşucu kazanırsa bütün koşucular kazanır; kaybederse sıradaki varan girer.</li>
+          <li>⚔️ <b>Düello:</b> Büyük merdivenin sonundaki ışıktan geçen koşucu <b>piramidin zirvesine</b> çıkar. Orada, açık havada Firavun'la Deagle düellosu yapılır: nişangâhı rakibin üstüne getir, tıkla ya da <b>E</b>, <b>R</b> doldur. Dikilitaşların arkasına saklanabilirsin. Kafadan vurmak çok daha fazla can götürür. Sıradakiler terastan izler.</li>
           <li>🏆 <b>Puan:</b> Firavun her öldürdüğü koşucu için +1, turu kazanırsa +3. Sona varan koşucu +1, Firavun'u yenen +3, koşucular kazanırsa her koşucu +2. Süre biterse Firavun kazanır.</li>
-          <li>🔁 <b>Baştan doğma modu</b> (bekleme odasında seçilir): ölen koşucu 3 saniye sonra en baştan yeniden doğar. Tur, süre bitene ya da biri Firavun'u düelloda yenene kadar sürer. Firavun yine her öldürmede +1 alır ve düelloda birini öldürünce canı yeniden dolar.</li>
+          <li>🔁 <b>Ölünce</b> (bekleme odasında seçilir): <b>3 can</b> (tuzaklar için; zirvedeki düelloda ise tek şansın var), <b>tek can</b> ya da <b>sınırsız</b>. Altın <b>ankh</b>'ın yanından geçince orası kontrol noktan olur ve oradan yeniden doğarsın; "en baştan" seçiliyse hep girişten başlarsın. Yeniden doğulan modlarda Firavun düelloyu kazanınca canı tazelenir; kontrol noktalı modlarda altın zırhı koşucu sayısı arttıkça kalınlaşır.</li>
           <li>👀 Ölünce diğerlerini izlersin: ◀ ▶ (Q / E) oyuncu değiştir, 🎥 (F) serbest bakış.</li>
         </ul>
       </details>
@@ -65,15 +67,17 @@
       </div>
       <div class="secimBaslik">💀 Ölünce ne olsun?</div>
       <div class="gorselSec" id="secDogma">
-        <button data-v="yok"><span class="buyukEm">🪦</span><small>Turu izlersin</small></button>
-        <button data-v="bastan"><span class="buyukEm">🔁</span><small>Baştan doğarsın</small></button>
-      </div>
+          <button data-v="hak"><span class="buyukEm">❤️</span><small>3 can</small></button>
+          <button data-v="yok"><span class="buyukEm">🪦</span><small>Tek can</small></button>
+          <button data-v="nokta"><span class="buyukEm">🔁</span><small>Sınırsız, kaldığın yer</small></button>
+          <button data-v="bastan"><span class="buyukEm">⏮️</span><small>Sınırsız, en baştan</small></button>
+        </div>
       <div class="secimBaslik">⏳ Tur süresi</div>
       <div class="gorselSec" id="secSure">
-        <button data-v="120"><span class="buyukEm">⌛</span><small>2 dk</small></button>
-        <button data-v="180"><span class="buyukEm">⌛⌛</span><small>3 dk</small></button>
-        <button data-v="240"><span class="buyukEm">⌛⌛⌛</span><small>4 dk</small></button>
-      </div>
+          <button data-v="240"><span class="buyukEm">⌛</span><small>4 dk</small></button>
+          <button data-v="360"><span class="buyukEm">⌛⌛</span><small>6 dk</small></button>
+          <button data-v="480"><span class="buyukEm">⌛⌛⌛</span><small>8 dk</small></button>
+        </div>
       <div class="secimBaslik">🔄 Tuzaklar ne kadar sürede dolsun?</div>
       <div class="gorselSec" id="secBekleme">
         <button data-v="kisa"><span class="buyukEm">⚡</span><small>Hızlı</small></button>
@@ -96,6 +100,7 @@
       <button id="baslaBtn" class="ana">🏺 Oyunu başlat</button>
       <p id="lobiDurum" class="durum"></p>
       <p id="surumYazi" class="surum"></p>
+      <p class="surum"><a href="eski/">🕰️ Eski görünümle oyna</a> (zayıf telefon ve bilgisayarlar için)</p>
     </div>
   </section>
 
@@ -159,6 +164,21 @@
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="dunya.js"></script>
   <script src="motor.js"></script>
+  <script src="gorsel.js"></script>
+  <script src="doku.js"></script>
+  <script src="sekil.js"></script>
+  <script src="gok.js"></script>
+  <script src="ortam.js"></script>
+  <script src="efekt.js"></script>
+  <script src="model.js"></script>
+  <script src="insan-veri.js"></script>
+  <script src="insan.js"></script>
+  <script src="hareket.js"></script>
+  <script src="firavun-doku.js"></script>
+  <script src="kiyafet.js"></script>
+  <script src="piramit.js"></script>
+  <script src="tuzak3b.js"></script>
+  <script src="zirve.js"></script>
   <script src="sahne.js"></script>
   <script src="ag.js"></script>
   <script src="ses.js"></script>

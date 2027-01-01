@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>FiraRun deneme</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}#b{position:fixed;left:8px;top:8px;color:#fff;font:14px sans-serif}</style><canvas id="c"></canvas><div id="b"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="../dunya.js"></script>
+<script src="../gorsel.js"></script>
+<script src="../doku.js"></script>
+<script src="../sekil.js"></script>
+<script src="../gok.js"></script>
+<script src="../ortam.js"></script>
+<script src="../efekt.js"></script>
+<script src="../model.js"></script>
+<script src="../insan-veri.js"></script>
+<script src="../insan.js"></script>
+<script src="../hareket.js"></script>
+<script src="../firavun-doku.js"></script>
+<script src="../kiyafet.js"></script>
+<script src="../piramit.js"></script>
+<script src="../tuzak3b.js"></script>
+<script src="../zirve.js"></script>
+<script src="../sahne.js"></script>
+<script>
+// Sahneyi oyunsuz dener: D.kam(x,y,z, bx,by,bz), D.tuzak(id, faz), D.kisi(x,y,z,yaw,firavun,hiz), D.kare(n)
+const akt = Dunya.bosAkt(), kisi = []; let T0 = 100;
+const DOSYA = [...document.scripts].map(s => s.src).filter(s => s.includes(location.host));
+const DN = { async yenile() { await Promise.all([...DOSYA, location.href].map(u => fetch(u, { cache: 'reload' }))); location.reload(); }, async bekle(sn = 38) { const t0 = performance.now(); while (performance.now() - t0 < sn * 1000 && !DN.hazir && !DN.hata) await new Promise(r => setTimeout(r, 200)); return JSON.stringify({ hazir: !!DN.hazir, hata: (DN.hata || '').slice(0, 420), yazi: document.getElementById('b').textContent.slice(0, 60) }); }, hata: null, kam(x, y, z, a, b, c) { Object.assign(Sahne.kam, { x, y, z, bx: a, by: b, bz: c }); return this; }, tuzak(id, f) { akt.t[id] = T0 - f; akt.n[id] = 1; return this; }, temiz() { akt.t = {}; kisi.splice(0).forEach(k => Sahne.karakterSil(k.K)); return this; },
+  kisi(x, y, z, yaw = 0, fir = false, o = {}) { const K = Sahne.karakterYap(o.renk ?? kisi.length, fir), s = { x, y, z, yaw, hiz: 0, yerde: true, ...o }; kisi.push({ K, s, o }); return K; },
+  kare(n = 1, dt = 0.016) { for (let i = 0; i < n; i++) { T0 += dt; kisi.forEach(k => { const v = k.o.v || 0; k.s.x += Math.cos(k.s.yaw) * v * dt; k.s.z += Math.sin(k.s.yaw) * v * dt; Sahne.karakterGuncelle(k.K, k.s, dt); }); Sahne.tuzakGuncelle(T0, akt, null, false, null); Sahne.ciz(dt); } return Gorsel.olcum; } };
+Sahne.kur(document.getElementById('c'), (a, k) => { document.getElementById('b').textContent = a + ' ' + Math.round(k * 100) + '%'; }).then(() => { document.getElementById('b').textContent = ''; DN.hazir = true; }).catch(e => { DN.hata = String(e.stack || e); document.getElementById('b').textContent = DN.hata; });
+addEventListener('error', e => { DN.hata = (DN.hata || '') + e.message + ' @' + e.filename.split('/').pop() + ':' + e.lineno + '\n'; });
+</script>

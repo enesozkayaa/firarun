@@ -74,7 +74,7 @@ label { font-weight: 800; font-size: 14px; }
 #buyukYazi small { display: block; font-family: Nunito, sans-serif; font-weight: 900; font-size: clamp(15px, 3vw, 22px); color: #fff; text-shadow: 0 2px 4px #000; }
 #buyukYazi.goster { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 #rolYazi { position: absolute; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 34px); background: #000a; border-radius: 12px; padding: 6px 12px; font-weight: 900; font-size: 15px; border: 2px solid #e0b04a; }
-body.dokun #rolYazi { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 80px); left: 50%; transform: translateX(-50%); font-size: 12px; padding: 3px 8px; }
+body.dokun #rolYazi { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 98px); left: 50%; transform: translateX(-50%); font-size: 12px; padding: 3px 8px; }
 #nisangah { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #0008; }
 /* vuruş işareti: nişangahın çevresinde X belirir (kafadan vurunca kırmızı) */
 #nisangah::before, #nisangah::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 3px; margin: -1.5px 0 0 -13px; background: #fff; opacity: 0; transform: rotate(45deg); box-shadow: 0 0 2px #000; }
@@ -162,3 +162,13 @@ body.dokun .kontrol.gizli2, .gizli2 { display: none !important; }
 body.dokun #hizGosterge { bottom: auto; top: 46%; font-size: 16px; }
 body.firavunum #hizGosterge { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 100px); }
 body.dokun.firavunum #hizGosterge { bottom: auto; }
+
+/* ---------- Yeni görünüm (sürüm 17) ---------- */
+#yukleme { margin: 8px 0 0; text-align: center; font-weight: 800; transition: opacity .6s; } #yukleme p { margin: 0 0 4px; font-size: 14px; } #yukleme > div { height: 10px; border-radius: 6px; background: #00000022; overflow: hidden; } #yukCubuk { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e0a018, #ffd84a); transition: width .25s; } #yukleme.bitti { display: none; }
+.ekran button:disabled { opacity: .55; cursor: wait; } .surum a { color: inherit; }
+#ilerleme { height: auto; background: none; border: 0; } #harita { display: block; width: 300px; max-width: 46vw; height: auto; margin: 2px auto 0; }
+#tuzakSerit { display: grid; grid-template-rows: auto auto; gap: 4px; justify-items: center; overflow: visible; } #tuzakSerit .kol { display: flex; gap: 4px; } #tuzakSerit .tb { width: 42px; height: 42px; font-size: 22px; } body.dokun #tuzakSerit .tb { width: 28px; height: 28px; font-size: 15px; }
+body.firavunum #hizGosterge, body.firavunum #rolYazi { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 142px); } body.dokun.firavunum #rolYazi { display: none; } #secDogma button small { font-size: 11px; text-align: center; }
+body.duelloda #tuzakSerit, body.duelloda #rolYazi { display: none !important; }
+#isikPerde { position: absolute; inset: 0; background: #fff6df; opacity: 0; pointer-events: none; } #isikPerde.ac { animation: isikPerde 1.6s ease-out; } @keyframes isikPerde { 0% { opacity: 1; } 25% { opacity: .95; } 100% { opacity: 0; } }
+#bolumYazi { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font: 400 30px 'Lilita One', sans-serif; letter-spacing: 3px; color: #ffe2a0; text-shadow: 0 2px 12px #000; opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity .8s; } #bolumYazi.ac { opacity: 1; } body.dokun #bolumYazi { font-size: 18px; }
